@@ -6,8 +6,8 @@ hook to change it, and it never crosses the wire -- so the proxy patches
 (prompt_patches.py, tool_patches.py) cannot reach it. This does, by
 substituting bytes in the on-disk binary. Every substitution is equal-length,
 so file offsets and the executable's internal structure are untouched; the
-bun-compiled binary embeds the bundle twice (JS source + JSC bytecode
-constants), so each patch expects two hits.
+bun-compiled binary embeds the bundle once (as JSC bytecode, whose constant
+table holds string and regex literals verbatim), so each patch expects one hit.
 
 Runs as a SessionStart hook (CLAUDE.kb/binpatch-and-its-session-hook.md). The
 already-running session keeps the old code mapped from memory -- os.replace
@@ -73,7 +73,7 @@ PATCHES: tuple[Patch, ...] = (
         name="subagent-md-report-guard",
         search=rb"REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.md$",
         replace=rb"REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.mdQ",
-        expect=2,
+        expect=1,
     ),
 )
 

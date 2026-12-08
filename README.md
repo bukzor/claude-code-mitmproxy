@@ -137,7 +137,7 @@ template language and its compiler (`rule_templates.py`):
 installed Claude Code binary, for behavior that is compiled in and never crosses
 the wire -- the one class of Claude Code behavior the proxy cannot reach.
 Substitutions are equal-length so offsets and executable structure stay valid,
-and the bun binary embeds the bundle twice, so each patch expects two hits and
+and the bun binary embeds the bundle once, so each patch expects one hit and
 refuses any other count as drift (nothing is written).
 
 Unlike the proxy, this does not survive upgrades: an auto-update installs a

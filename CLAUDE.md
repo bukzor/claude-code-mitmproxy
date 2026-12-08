@@ -40,9 +40,10 @@ reaches the proxy. It runs as a SessionStart hook and re-applies itself after
 each auto-update -- `CLAUDE.kb/binpatch-and-its-session-hook.md`.
 
 What belongs: an equal-length byte substitution against compiled-in behavior
-unreachable in transit, expecting the bun binary's two embedded copies and
-refusing any other count. What does NOT: anything the proxy can rewrite in
-flight -- that is a `prompt_patches`/`tool_patches` entry, not a binary patch.
+unreachable in transit, expecting one hit in the bun binary's single embedded
+bundle and refusing any other count. What does NOT: anything the proxy can
+rewrite in flight -- that is a `prompt_patches`/`tool_patches` entry, not a
+binary patch.
 
 ## Generated output
 

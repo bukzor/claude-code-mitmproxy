@@ -4,8 +4,13 @@
 behavior that is compiled into the CLI, has no setting/env/hook to change, and
 never crosses the wire -- the one class of Claude Code behavior a proxy patch
 cannot reach. Every substitution is equal-length (offsets and executable
-structure stay valid); the bun binary embeds the bundle twice, so a patch
-expects two hits and refuses to write on any other count (`Drift`).
+structure stay valid); the bun binary embeds the bundle once, as JSC bytecode
+whose constant table holds string and regex literals verbatim, so a patch
+expects one hit and refuses to write on any other count (`Drift`). A drift
+where every anchor's count changes by the same factor at once is a packaging
+change, not a moved target: compare `grep -c -a -o` of a few unrelated
+strings (`tengu_startup`, `validateInput`) against the previous version under
+`~/.local/share/claude/versions/` before re-deriving any patch.
 
 ## Why a hook, and why it "errors out"
 
@@ -46,7 +51,6 @@ A patch's byte pattern no longer appears `expect` times pristine nor patched:
 Claude Code changed the code the patch targeted. Nothing is written. Re-derive
 against the new binary -- locate the target
 (`strings -a <binary> | grep -n <anchor>`, then `dd`/`od` around the byte
-offset from `grep -abo`), confirm the two embedded copies, and update
-`PATCHES`. `tengu_subagent_md_report_blocked` was the telemetry key for the
+offset from `grep -abo`), confirm the hit count, and update `PATCHES`. `tengu_subagent_md_report_blocked` was the telemetry key for the
 guard the first patch removes; the message was "Subagents should return
 findings as text, not write report files."
