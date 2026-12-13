@@ -1,9 +1,13 @@
 """The live `system-message.d/` rules against the bodies Claude Code sends.
 
 The rules are loaded from `message_patches.PATCHES_DIR`, not from a fixture
-directory: what is worth knowing is that the operator's real config kills the
-real steer. The upstream bodies are carried here verbatim instead, since this
-locus has no captured fixtures (`system-message.d/README.md`).
+directory: what is worth knowing is that the operator's real config agrees
+with the real wire. The upstream bodies are carried here verbatim instead,
+since this locus has no captured fixtures (`system-message.d/README.md`).
+
+The bash-first steer was sunset 2026-12-13 -- upstream stopped sending it -- so
+its rule is a regression assertion: silent while the steer is absent, loud and
+not deleting if it returns.
 """
 
 from __future__ import annotations
@@ -26,8 +30,17 @@ ENVELOPE = (
     "You have exited plan mode. You can now make edits, run tools, and take actions.\n\n"
     "While auto mode is active:\n\n"
 )
-# The heading survives -- it is part of the match, and it is still true.
-PATCHED = ENVELOPE[:-1]
+# What upstream sends now under the heading, verbatim (2026-12-13).
+CURRENT = (
+    "If you ask the user in your message to approve an action, end with that "
+    "question in a paragraph of its own, so they can see exactly what they would "
+    "be approving. Name each action and its target in plain words, without links "
+    "(for example: Want me to send this draft to Dana by email?). This changes "
+    "how you ask, not how often.\n\n"
+    "Stop only the programs that you started, by their task or process id, unless "
+    "the user asks you to stop another."
+)
+RETURNED = [("retune-auto-mode-bash-steer", "matched-despite-upstream-removed")]
 
 # A tool result quoting the rule files themselves, as observed on the wire
 # 2026-09-17. The heading arrives here too, followed by `2\t` rather than a
@@ -57,25 +70,30 @@ def reported(monkeypatch):
     return calls
 
 
-def test_strict_arm_deleted(reported):
-    messages = [{"role": "system", "content": ENVELOPE + STRICT}]
+def _issues(reported):
+    return [(m.rule, m.kind) for _text, issues in reported for m in issues]
+
+
+def test_current_wire_is_silent(reported):
+    messages = [{"role": "system", "content": ENVELOPE + CURRENT}]
     changed = message_patches.patch_system_messages(messages, RULES, capture_dir=None)
-    assert changed
-    assert messages[0]["content"] == PATCHED
+    assert not changed
+    assert messages[0]["content"] == ENVELOPE + CURRENT
     assert reported == []
 
 
-def test_relaxed_arm_deleted(reported):
-    messages = [{"role": "system", "content": ENVELOPE + RELAXED}]
+@pytest.mark.parametrize("arm", [STRICT, RELAXED], ids=["strict", "relaxed"])
+def test_returned_arm_is_loud_and_kept(reported, arm):
+    messages = [{"role": "system", "content": ENVELOPE + arm}]
     changed = message_patches.patch_system_messages(messages, RULES, capture_dir=None)
-    assert changed
-    assert messages[0]["content"] == PATCHED
-    assert reported == []
+    assert not changed
+    assert messages[0]["content"] == ENVELOPE + arm
+    assert _issues(reported) == RETURNED
 
 
 def test_quoted_rule_files_untouched(reported):
-    """The regression that matters most: a heading-anchored match would delete
-    the steer out of a transcript the reader is looking at."""
+    """The heading arrives quoted as `1\\t...` with the steer a tool result
+    further down; neither is a live envelope, so nothing is reported."""
     messages = [{"role": "system", "content": QUOTED}]
     changed = message_patches.patch_system_messages(messages, RULES, capture_dir=None)
     assert not changed
@@ -87,10 +105,8 @@ def test_block_content_shape(reported):
     messages = [
         {"role": "system", "content": [{"type": "text", "text": ENVELOPE + STRICT}]}
     ]
-    changed = message_patches.patch_system_messages(messages, RULES, capture_dir=None)
-    assert changed
-    assert messages[0]["content"] == [{"type": "text", "text": PATCHED}]
-    assert reported == []
+    message_patches.patch_system_messages(messages, RULES, capture_dir=None)
+    assert _issues(reported) == RETURNED
 
 
 def test_non_system_roles_untouched(reported):
@@ -101,16 +117,12 @@ def test_non_system_roles_untouched(reported):
     assert reported == []
 
 
-def test_live_steer_deleted_beside_numbered_quote(reported):
-    """`search` is matched over the whole body, not inside `match`'s span, so
-    an unanchored template takes the leftmost hit -- the quotation -- and
-    leaves the live steer riding through with nothing reported."""
+def test_live_steer_reported_beside_numbered_quote(reported):
+    """A numbered quotation earlier in the body must not hide the live steer."""
     content = QUOTED + "\n" + ENVELOPE + STRICT
     messages = [{"role": "system", "content": content}]
-    changed = message_patches.patch_system_messages(messages, RULES, capture_dir=None)
-    assert changed
-    assert messages[0]["content"] == QUOTED + "\n" + PATCHED
-    assert reported == []
+    message_patches.patch_system_messages(messages, RULES, capture_dir=None)
+    assert _issues(reported) == RETURNED
 
 
 def test_indented_copy_of_envelope_untouched(reported):

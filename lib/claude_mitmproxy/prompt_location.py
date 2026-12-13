@@ -60,7 +60,12 @@ AUX_TASK_PREFIXES = (
 # prompt -- seen on the auto-mode security-monitor request. It leads with
 # blank lines, so match after lstrip; being session-volatile it never carries
 # a prompt body of its own.
-AUX_TRAILER_PREFIXES = ("## Session Context",)
+AUX_TRAILER_PREFIXES = (
+    "## Session Context",
+    # the phone-notification classifier's addendum, a third system block
+    # after its task prompt (observed v2.1.341)
+    "HANDED OVER FOR THE USER'S OWN MERGE OR REVIEW",
+)
 
 # Subagent requests (Task-tool invocations) carry a per-agent-type prompt
 # template that never opens with a BODY_MARKERS entry either, but unlike the

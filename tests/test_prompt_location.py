@@ -42,3 +42,15 @@ def test_web_search_helper_is_auxiliary_under_either_wording(task):
     ]
     assert prompt_location.is_auxiliary_system(system)
     assert prompt_location.locate_prompt_bodies(system) == []
+
+
+def test_notification_classifier_addendum_is_auxiliary():
+    """The classifier's task prompt grew a third block (v2.1.341); an unrecognized
+    block anywhere in `system` made the whole request look like a drifted body."""
+    system = [
+        {"type": "text", "text": "x-anthropic-billing-header: cc_version=2.1.341.8e7; cc_entrypoint=cli;"},
+        {"type": "text", "text": "A user kicked off a Claude Code agent to do a coding task and walked away. Read the tail."},
+        {"type": "text", "text": "HANDED OVER FOR THE USER'S OWN MERGE OR REVIEW\n\nOne exception to the gate above."},
+    ]
+    assert prompt_location.is_auxiliary_system(system)
+    assert prompt_location.locate_prompt_bodies(system) == []
