@@ -1,6 +1,4 @@
 --- # workaround: anthropics/claude-code#13003
-requires:
-    - Skill(llm-kb)
 depends:
     - Skill(llm-design-kb)
 git-caution: personal
