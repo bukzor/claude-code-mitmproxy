@@ -51,6 +51,12 @@ A patch's byte pattern no longer appears `expect` times pristine nor patched:
 Claude Code changed the code the patch targeted. Nothing is written. Re-derive
 against the new binary -- locate the target
 (`strings -a <binary> | grep -n <anchor>`, then `dd`/`od` around the byte
-offset from `grep -abo`), confirm the hit count, and update `PATCHES`. `tengu_subagent_md_report_blocked` was the telemetry key for the
-guard the first patch removes; the message was "Subagents should return
-findings as text, not write report files."
+offset from `grep -abo`), confirm the hit count, and update `PATCHES`.
+
+When the target is gone rather than moved -- every anchor of the guarded code
+(its literal, telemetry key, user-facing message) at zero while the control
+strings hold -- upstream removed the behavior: delete the patch. The first
+patch went this way at 2.1.347: the `Write` guard rejecting subagent
+`^(REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.md$` basenames
+(`tengu_subagent_md_report_blocked`, "Subagents should return findings as
+text, not write report files.") vanished whole.

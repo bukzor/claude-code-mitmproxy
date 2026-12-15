@@ -64,18 +64,7 @@ class Drift(Exception):
         )
 
 
-# Write.validateInput rejects a subagent writing a basename matching
-# /^(REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.md$/i -- inverting a kb workflow where
-# a findings.md on disk is the deliverable. A literal Q appended past the
-# extension anchor keeps the regex valid but unable to match any real filename.
-PATCHES: tuple[Patch, ...] = (
-    Patch(
-        name="subagent-md-report-guard",
-        search=rb"REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.md$",
-        replace=rb"REPORT|SUMMARY|FINDINGS|ANALYSIS).*\.mdQ",
-        expect=1,
-    ),
-)
+PATCHES: tuple[Patch, ...] = ()
 
 
 def count(haystack: mmap.mmap | bytes, sub: bytes) -> int:
