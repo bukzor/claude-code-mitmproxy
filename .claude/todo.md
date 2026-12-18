@@ -332,7 +332,8 @@ Narrative in `../session.kb/`.
       2.1.347, so the hook scans the whole binary on every session start and
       gains nothing. The wait is only so that, if upstream reverts within a
       month, the patch can be restored with a revert. Git history keeps the
-      design either way.
+      design either way. [!DRAFT] 2026-12-18, vetoable: the month is the
+      agent's choice; "dated" was the operator's.
   - [ ] Remove the SessionStart entry from `~/.claude/settings.json` (another
         repo) first. It prints a "binpatch skipped: not found" `systemMessage`
         when the file is missing, so deleting the module first would trade
