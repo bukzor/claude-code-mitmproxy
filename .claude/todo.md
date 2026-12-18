@@ -327,6 +327,25 @@ Narrative in `../session.kb/`.
   - [ ] `masks.d/cc-version.md` reads `$PREcc_version=...`, legible only if
         you know `$PRE` is the hole.
 
+- [ ] Not before 2027-01-18: delete binpatch, filed 2026-12-18. `PATCHES` has
+      been empty since b00bb60, when upstream dropped the only target at
+      2.1.347, so the hook scans the whole binary on every session start and
+      gains nothing. The wait is only so that, if upstream reverts within a
+      month, the patch can be restored with a revert. Git history keeps the
+      design either way.
+  - [ ] Remove the SessionStart entry from `~/.claude/settings.json` (another
+        repo) first. It prints a "binpatch skipped: not found" `systemMessage`
+        when the file is missing, so deleting the module first would trade
+        one session-start notice for another.
+  - [ ] Delete `lib/claude_mitmproxy/binpatch.py` and
+        `CLAUDE.kb/binpatch-and-its-session-hook.md`. Rewrite the passages
+        that cite them: README.md (lines 8 and 136-148), CLAUDE.md's
+        "Binary patches" section, and the binpatch exception in
+        `design/020-goals.kb/decoupled-from-the-cli.md`.
+  - [ ] Drop the two `## Later` items below that exist only because binpatch
+        does (renaming the repo to cover both surfaces, and weaving binpatch
+        into `design/`).
+
 ## Later
 
 - [ ] Consider injecting the attention signal into live session context, as a
