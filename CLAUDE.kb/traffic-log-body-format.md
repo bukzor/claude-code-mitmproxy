@@ -36,7 +36,9 @@ them don't say so. A record is base64 of brotli bytes, untagged, when all of:
 
 The time is needed: a later record with that header and no tag is decoded.
 Every one of the 136 such records in the shards from 2026-11-18 on decodes
-this way to JSON. Old shards are not migrated.
+this way to JSON. Old shards are not migrated: each has its `.flow` capture
+beside it, and `flow2jsonl.sh` rebuilds a day's records from that with the
+current decoding, including any line the old code dropped.
 
 The message of commit e26aaba, which introduced the tag, says "every older
 record already conforms" to absent-means-text. These records are the exception.
