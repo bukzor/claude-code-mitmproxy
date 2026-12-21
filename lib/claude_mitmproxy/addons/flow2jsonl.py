@@ -101,15 +101,32 @@ def _default(obj):
         pass  # not gzipped, so the bytes as they came are already the answer
     try:
         return json.loads(obj)
-    except json.JSONDecodeError:
+    except ValueError:  # JSONDecodeError, or UnicodeDecodeError from its sniffing
         return obj.decode("utf-8")
+
+
+def _render_content(state: dict) -> dict:
+    """Render the body as `_default` would, or base64 it and say so beside it.
+
+    Absent `content_encoding` means utf-8 (or JSON), as in every older record.
+    A base64 body is the wire bytes untouched, so `headers` still describe it.
+    """
+    content = state.get("content")
+    if not isinstance(content, bytes):
+        return state  # None: no body
+    try:
+        return state | {"content": _default(content)}
     except UnicodeDecodeError:
-        return base64.b64encode(obj).decode("ascii")
+        return state | {
+            "content": base64.b64encode(content).decode("ascii"),
+            "content_encoding": "base64",
+        }
 
 
 def _emit(entry: dict):
     _rotate_if_needed()
     assert _fp is not None
+    entry["data"] = _render_content(entry["data"])
     _fp.write(json.dumps(entry, default=_default) + "\n")
 
 
