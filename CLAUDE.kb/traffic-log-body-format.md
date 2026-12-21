@@ -1,5 +1,10 @@
 # The traffic log's `content`: what each form means
 
+> [!@bukzor] ruled 2026-12-21, sensatim -- a body that is not text says so
+> with an explicit encoding tag, never as bare base64; utf-8 is the implicit
+> default, so earlier records need no amending; the decoding is chosen from
+> `Content-Encoding`, never by sniffing the bytes.
+
 Each line of `log/traffic/*.jsonl` is `{"phase", "data"}`, where `data` is
 mitmproxy's state for one request or response. `headers` are stored as
 received; `data.content` is the body, rendered by
