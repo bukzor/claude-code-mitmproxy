@@ -66,8 +66,8 @@ point it is raised, so the handler returns an answer instead of resuming:
 `flocked_logs.holds_lock` asks whether an fd holds the lock by trying to take
 it, and `fd_target` answers "what does this fd point at" with None once the fd
 is gone. What survives the conversion is a handler with a warrant, and the
-warrant belongs on the line beside it -- `flow2jsonl._default` passes on a
-`BadGzipFile` because bytes that were never gzipped are already the answer.
+warrant belongs on the line beside it -- `traffic_body.json_or_text` answers a
+`ValueError` with the utf-8 text, because a body that is not JSON is still text.
 
 Triage procedure for the loud cases:
 `../../CLAUDE.kb/patch-failure-triage.md`.
