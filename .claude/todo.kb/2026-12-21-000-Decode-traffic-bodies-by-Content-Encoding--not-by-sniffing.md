@@ -1,6 +1,6 @@
 ---
 managed-by: Skill(llm-subtask)
-status: open
+status: done
 required-reading:
   - ../../CLAUDE.md
   - ../../CLAUDE.kb/reloading-a-live-proxy.md
@@ -106,8 +106,52 @@ was dropped. `e26aaba` stopped the crash by tagging such bodies
 
 ## Steps
 
+- [x] Survey real encodings, legacy records, and how each decoder fails
+- [x] Library module, tests seen red against the old behavior
+- [x] Compare old and new rendering over today's `.flow`
+- [x] Register the module in `reload.py`, then switch the addon in one write
+- [x] Format doc, its legacy rule checked against every retained shard
+- [x] See a live br response decoded; no new incidents
+
 ## Decisions
+
+- **Outside the scope list: `addons/reload.py`**, one import and one `RELOADED`
+  entry. It asserts that every addon-imported library module is listed, so a
+  new module can't load without it.
+- **Failure**: unsupported encoding, corrupt or truncated stream, or non-utf-8
+  result all record base64 of the untouched wire bytes, tagged. Never a partial
+  decode. No incident is filed: the tag is in the record.
+- **Stacked encodings** are undone last-applied first. If any layer fails, the
+  whole wire body is kept.
+- **Own decoders, not mitmproxy's**: `mitmproxy.net.encoding` returns the
+  readable part of a truncated gzip or zstd stream as if whole, and treats
+  unknown names as Python codecs. brotli and zstandard are imported at first
+  use, so the module imports without them.
+- **gzip, deflate, br, zstd**: all that Claude Code offers, though only gzip
+  and br have been seen.
+- **JSON-vs-text** is still a parse attempt, which keeps existing shapes.
+- **Requests** go through the same function.
+- **Format doc**: `CLAUDE.kb/traffic-log-body-format.md`. The brief's legacy
+  rule needed a time bound (`timestamp_start < 1797883018`), because br records
+  decoded from now on also carry the header and no tag.
 
 ## Open Questions
 
+- `design/040-design.kb/loudness-policy.md:69` cites `flow2jsonl._default`
+  passing on `BadGzipFile` as its example of a warranted handler. That handler
+  is gone. The file is outside this scope, so it is unedited; it needs a new
+  example or the sentence cut.
+
 ## Final report
+
+`content` is now decoded by `Content-Encoding`; the sniffing is gone.
+
+- Today's `.flow`: all 2466 non-br bodies render exactly as before. All 43 br
+  bodies, the dropped one included, now render as JSON objects.
+- Live: the br response at 19:57:22Z is a JSON object in today's jsonl. No new
+  `_uncaught-flow2jsonl` incidents.
+- Retained shards: 136 legacy untagged br records and 11 tagged ones, 147 where
+  the brief said 146. All decode by the documented rule.
+- Full test suite passes (217, 22 of them new); pyright is clean on the package.
+
+For review: the `reload.py` edit, and the stale `loudness-policy.md` example.

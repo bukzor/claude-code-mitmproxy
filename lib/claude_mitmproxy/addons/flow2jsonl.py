@@ -8,8 +8,6 @@ compress_traffic.py over the shards already finished.
 
     mitmproxy ... -s flow2jsonl.py --set jsonl_path=+traffic/%Y-%m-%d.jsonl
 """
-import base64
-import gzip
 import json
 import subprocess
 import sys
@@ -21,6 +19,7 @@ from mitmproxy import ctx, http
 
 from claude_mitmproxy import incidents
 from claude_mitmproxy import repo_paths
+from claude_mitmproxy import traffic_body
 
 UNCAUGHT_RULE = "_uncaught-flow2jsonl"
 COMPRESSOR = "claude_mitmproxy.compress_traffic"
@@ -92,41 +91,16 @@ def _compress_finished_shards():
 
 
 def _default(obj):
-    """json.dumps default handler for bytes."""
+    """json.dumps default handler for bytes: all of a message but its body."""
     if not isinstance(obj, bytes):
         raise TypeError(type(obj))
-    try:
-        obj = gzip.decompress(obj)
-    except gzip.BadGzipFile:
-        pass  # not gzipped, so the bytes as they came are already the answer
-    try:
-        return json.loads(obj)
-    except ValueError:  # JSONDecodeError, or UnicodeDecodeError from its sniffing
-        return obj.decode("utf-8")
-
-
-def _render_content(state: dict) -> dict:
-    """Render the body as `_default` would, or base64 it and say so beside it.
-
-    Absent `content_encoding` means utf-8 (or JSON), as in every older record.
-    A base64 body is the wire bytes untouched, so `headers` still describe it.
-    """
-    content = state.get("content")
-    if not isinstance(content, bytes):
-        return state  # None: no body
-    try:
-        return state | {"content": _default(content)}
-    except UnicodeDecodeError:
-        return state | {
-            "content": base64.b64encode(content).decode("ascii"),
-            "content_encoding": "base64",
-        }
+    return traffic_body.json_or_text(obj)
 
 
 def _emit(entry: dict):
     _rotate_if_needed()
     assert _fp is not None
-    entry["data"] = _render_content(entry["data"])
+    entry["data"] = traffic_body.render(entry["data"])
     _fp.write(json.dumps(entry, default=_default) + "\n")
 
 

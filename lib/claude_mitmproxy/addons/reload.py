@@ -34,6 +34,7 @@ from claude_mitmproxy import repo_paths
 from claude_mitmproxy import rule_templates
 from claude_mitmproxy import textfile
 from claude_mitmproxy import tool_patches
+from claude_mitmproxy import traffic_body
 
 # Dependency order: reloading a module re-executes its own imports, so it has
 # to see already-reloaded versions of what it builds on.
@@ -55,6 +56,7 @@ RELOADED = (
     message_patches,
     prompt_capture,
     tool_patches,
+    traffic_body,
 )
 
 PACKAGE = Path(__file__).parent.parent
