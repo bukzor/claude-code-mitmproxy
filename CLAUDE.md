@@ -98,11 +98,22 @@ it (`.pre-commit-config.yaml`).
 >
 > [!@bukzor] ruled 2026-11-20, sensatim -- maintenance opens with
 > `git pull --rebase`; keep the remote up to date.
+>
+> [!@bukzor] ruled 2026-12-24, sensatim -- "keep claude-mitmproxy configs
+> committed, pushed".
 
 A maintenance session opens with `git pull --rebase`. This repo is
 maintained from more than one clone, and the watch commits on its own, so
 push every commit once it is verified, the watch's included. An unpushed
 commit becomes the next session's conflicted rebase.
+
+The same holds for the operator's rules, `~/.config/claude-mitmproxy/`, which
+live in the dotfiles repo rooted at `~`: commit and push an edit to them as
+part of the triage that made it, not at session end. That tree usually
+carries other sessions' uncommitted work and trails `origin`, so a plain
+`pull --rebase` there is blocked; add a scratch `git worktree` on
+`origin/main`, commit the config paths in it, `push origin HEAD:main`, then
+copy what `origin` gained back into the live directory.
 
 One duty: address the watch's output. Keep `./driftwatch.sh` running via
 `Bash` with `run_in_background: true` and `timeout: 7200000` -- in the
